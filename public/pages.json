@@ -672,6 +672,12 @@
       "category": "Others",
       "description": "Overview of protocols with Safe Harbor Agreements",
       "totalTrackedKey": "safeHarbor.protocols"
+    },
+    {
+      "name": "Perp DEX Funding Rates",
+      "route": "/funding-rates",
+      "category": "Others",
+      "description": "Current Perp DEX Funding Rates"
     }
   ],
   "Tools": [
