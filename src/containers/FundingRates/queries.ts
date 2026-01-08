@@ -1,11 +1,8 @@
 import { ADAPTER_TYPES } from '~/containers/DimensionAdapters/constants'
-import { COINS_MCAPS_API, DIMENSIONS_OVERVIEW_API, ICONS_CDN } from '~/constants'
+import { COINS_MCAPS_API, DIMENSIONS_OVERVIEW_API } from '~/constants'
 import { tokenIconUrl } from '~/utils'
 import { fetchJson } from '~/utils/async'
 import { AssetSummary, ExchangeSummary, FundingRateRow } from './types'
-
-const coinIconUrl = (symbolOrName: string) =>
-	`${ICONS_CDN.replace('icons.llamao.fi', 'icons.llama.fi')}/${symbolOrName.toLowerCase()}.png`
 
 // Fetch perp protocols programmatically from the adapters overview API
 export async function fetchPerpsExchanges(limit = 10): Promise<ExchangeSummary[]> {
@@ -57,7 +54,7 @@ export async function fetchAssetsFromPerps(limit = 10): Promise<AssetSummary[]> 
 				id: c.symbol.toUpperCase(),
 				symbol: c.symbol.toUpperCase(),
 				name: c.name,
-				logo: coinIconUrl(c.symbol || c.name)
+				logo: tokenIconUrl(c.name)
 			}))
 
 		if (parsed.length > 0) return parsed
@@ -67,9 +64,9 @@ export async function fetchAssetsFromPerps(limit = 10): Promise<AssetSummary[]> 
 
 	// Fallback to a few majors to keep the UI populated.
 	return [
-		{ id: 'bitcoin', symbol: 'BTC', name: 'Bitcoin', logo: 'https://icons.llama.fi/bitcoin.png' },
-		{ id: 'ethereum', symbol: 'ETH', name: 'Ethereum', logo: 'https://icons.llama.fi/ethereum.png' },
-		{ id: 'solana', symbol: 'SOL', name: 'Solana', logo: 'https://icons.llama.fi/solana.png' }
+		{ id: 'bitcoin', symbol: 'BTC', name: 'Bitcoin', logo: tokenIconUrl('Bitcoin') },
+		{ id: 'ethereum', symbol: 'ETH', name: 'Ethereum', logo: tokenIconUrl('Ethereum') },
+		{ id: 'solana', symbol: 'SOL', name: 'Solana', logo: tokenIconUrl('Solana') }
 	].slice(0, limit)
 }
 
