@@ -1,8 +1,8 @@
-export type ExchangeId = string
+export type ProtocolId = string
 export type AssetId = string
 
-export interface ExchangeSummary {
-	id: ExchangeId
+export interface ProtocolMeta {
+	id: ProtocolId
 	name: string
 	logo?: string | null
 	slug?: string | null
@@ -15,7 +15,10 @@ export interface AssetSummary {
 	logo?: string | null
 }
 
-export interface FundingRateRow {
-	asset: AssetSummary
-	rates: Record<ExchangeId, string | null>
+export interface FundingRateColumn {
+	protocol: ProtocolMeta
+	rates: Record<string, number | null>
+	updatedAt: number
+	intervalHours: number
+	status: 'ok' | 'stale' | 'error'
 }
