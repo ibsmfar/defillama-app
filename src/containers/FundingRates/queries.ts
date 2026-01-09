@@ -2,7 +2,7 @@ import { ADAPTER_TYPES } from '~/containers/DimensionAdapters/constants'
 import { COINS_MCAPS_API, DIMENSIONS_OVERVIEW_API } from '~/constants'
 import { tokenIconUrl } from '~/utils'
 import { fetchJson } from '~/utils/async'
-import { AssetSummary, FundingRateColumn, ProtocolMeta } from './types'
+import { AssetSummary, ProtocolMeta } from './types'
 
 // Fetch perp protocols programmatically from the adapters overview API
 export async function fetchPerpsExchanges(limit = 10): Promise<ProtocolMeta[]> {
@@ -71,26 +71,3 @@ export async function fetchAssetsFromPerps(limit = 10): Promise<AssetSummary[]> 
 }
 
 // Temporary mock generator to surface the table; replace with real funding-rate data when available.
-export function buildMockFundingRateColumns(assets: AssetSummary[], protocols: ProtocolMeta[]): FundingRateColumn[] {
-	const pickRate = () => {
-		// Deterministic-ish placeholder: alternate signs and small magnitudes
-		const base = Math.random() * 0.015
-		const sign = Math.random() > 0.5 ? 1 : -1
-		return Number((base * sign * 100).toFixed(3))
-	}
-
-	return protocols.map((protocol, protocolIdx) => {
-		const rates: Record<string, number | null> = {}
-		assets.forEach((asset, assetIdx) => {
-			const show = (assetIdx + protocolIdx) % 5 !== 0
-			rates[asset.symbol] = show ? pickRate() : null
-		})
-		return {
-			protocol,
-			rates,
-			updatedAt: Date.now(),
-			intervalHours: 4,
-			status: 'ok'
-		}
-	})
-}

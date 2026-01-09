@@ -1,5 +1,7 @@
 import type { NextApiRequest, NextApiResponse } from 'next'
-import { buildMockFundingRateColumns, fetchAssetsFromPerps, fetchPerpsExchanges } from '~/containers/FundingRates/queries'
+import { createMockAdapter } from '~/containers/FundingRates/adapters/mock'
+import { buildFundingRateColumns } from '~/containers/FundingRates/service'
+import { fetchAssetsFromPerps, fetchPerpsExchanges } from '~/containers/FundingRates/queries'
 import type { AssetSummary, FundingRateColumn } from '~/containers/FundingRates/types'
 
 type FundingRatesResponse = {
@@ -17,7 +19,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse<
 	}
 
 	const [protocols, assets] = await Promise.all([fetchPerpsExchanges(8), fetchAssetsFromPerps(20)])
-	const columns = buildMockFundingRateColumns(assets, protocols)
+	const adapters = protocols.map((protocol) => createMockAdapter(protocol))
+	const columns = await buildFundingRateColumns(assets, adapters)
 
 	return res.status(200).json({
 		assets,

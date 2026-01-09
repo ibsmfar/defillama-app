@@ -1,0 +1,246 @@
+FUNDING RATES — DELTA PLAN (AUTHORITATIVE)
+========================================
+
+PURPOSE
+-------
+This document defines the authoritative architectural intent for the
+Funding Rates feature. It is designed to be ingested by AI tooling
+(e.g., Codex) as context-only and treated as a stable baseline for all
+subsequent implementation steps unless explicitly modified.
+
+---------------------------------------------------------------------
+
+CONTEXT INGESTION INSTRUCTION (READ-ONLY)
+-----------------------------------------
+
+Context ingestion only — do not write or modify any code.
+
+You already have partial context from earlier work in this repository,
+including frontend mockups and placeholder implementations related to a
+Funding Rates feature.
+
+The following text is called THE DELTA PLAN.
+
+The Delta Plan defines the authoritative architectural intent for the
+Funding Rates feature and supersedes any implicit assumptions derived
+from existing placeholder or mock implementations.
+
+Your task is to read, internalize, and retain the Delta Plan as a
+cohesive, monolithic system design that all future implementation work
+must conform to unless I explicitly state that the Delta Plan is being
+modified.
+
+Do NOT:
+- write any code
+- suggest improvements
+- refactor existing implementations
+- reconcile the plan with existing code
+- summarize or restate the plan
+
+Respond only with:
+Delta Plan acknowledged.
+
+---------------------------------------------------------------------
+
+THE DELTA PLAN (VERBATIM)
+------------------------
+
+THE WHOLE IDEA, END-TO-END (PLAIN AND SERIOUS)
+
+You are building one small server brain inside the Next.js app that:
+
+- knows how to fetch funding rates from exchanges
+- remembers them according to each exchange’s own update interval
+- gives them to the UI
+- works with zero infra locally
+- automatically upgrades when Redis exists
+
+Everything else is just details.
+
+---------------------------------------------------------------------
+
+STEP 0: MENTAL MODEL (IMPORTANT)
+
+Think in three layers:
+
+1. UI page → asks for funding rates
+2. API route → decides whether to fetch or reuse cached data
+3. Exchange adapters → talk to each DEX
+
+The UI never talks to exchanges.
+The adapters never know about React.
+The API route is the boss.
+
+---------------------------------------------------------------------
+
+STEP 1: ONE API ROUTE = THE BACKEND
+
+Create one API route:
+
+/pages/api/funding-rates.ts
+
+This route:
+- receives a request
+- returns a JSON object like:
+  { BTC: { hyperliquid: 0.01, paradex: -0.002 } }
+- includes metadata (timestamps, staleness, availability)
+
+This API route is where all logic lives.
+
+---------------------------------------------------------------------
+
+STEP 2: A CACHE THAT ALWAYS EXISTS
+
+Inside the API route, you use a cache abstraction.
+
+The cache has two possible backends:
+- In-memory Map (always available → local dev works)
+- Redis (only if enabled → prod optimization)
+
+Logic:
+
+if redis exists:
+  read/write redis
+else:
+  read/write memory
+
+You do NOT force Redis on.
+You do NOT error if Redis is missing.
+Redis is optional.
+
+This is normal, professional design.
+
+---------------------------------------------------------------------
+
+STEP 3: PER-EXCHANGE FRESHNESS (VARIABLE UPDATE INTERVALS)
+
+There is no global refresh interval.
+
+Each exchange defines its own freshness contract, e.g.:
+- some update hourly
+- some every 4 hours
+- some every 8 hours
+
+Freshness is evaluated per exchange, not per table and not per coin.
+
+For each exchange:
+- cached data has a lastUpdated timestamp
+- data is stale based on that exchange’s interval
+- refresh decisions are made independently
+
+This reflects reality and is expected.
+
+---------------------------------------------------------------------
+
+STEP 4: STALE-WHILE-REVALIDATE INSTEAD OF CRON
+
+When a request comes in:
+
+1. Look in cache
+2. For each exchange:
+   - if data is fresh → return it
+   - if data is stale:
+     - return cached data immediately
+     - refresh that exchange once in the background
+3. If no cached data exists for an exchange:
+   - fetch immediately
+   - store
+   - return
+
+This replaces cron cleanly and works with variable intervals.
+
+No fake scheduling.
+No hacks.
+This is a real pattern used everywhere.
+
+---------------------------------------------------------------------
+
+STEP 5: PREVENT STAMPEDES
+
+Add single-flight protection:
+
+- only one refresh per exchange can run at a time
+- concurrent requests reuse in-progress work
+- everyone else gets cached data
+
+This prevents rate-limit explosions.
+
+---------------------------------------------------------------------
+
+STEP 6: EXCHANGE ADAPTERS (CLEAN SEPARATION)
+
+Each exchange gets its own adapter:
+
+fetchFundingRates(symbols) → rates
+
+Adapters:
+- know URLs
+- know auth
+- know quirks
+- declare their update interval
+- can fail independently
+
+This is very good engineering hygiene.
+
+---------------------------------------------------------------------
+
+STEP 7: GRACEFUL FAILURE HANDLING (NON-NEGOTIABLE)
+
+Failures are expected and isolated.
+
+Rules:
+- one exchange failing must not crash the route
+- one timeout must not block other exchanges
+- partial data is acceptable
+
+Behavior:
+- if an exchange fetch fails:
+  - use last-known cached value if available
+  - otherwise mark it as unavailable
+- include status metadata so the UI can render sensibly
+
+The table should always render, even with partial data.
+
+---------------------------------------------------------------------
+
+STEP 8: CLIENT PAGE IS DUMB (ON PURPOSE)
+
+The React page:
+- uses React Query
+- calls /api/funding-rates
+- renders a table
+- shows timestamps, staleness, and availability
+
+The client:
+- does not know refresh rules
+- does not talk to exchanges
+- does not care about Redis
+
+That’s correct.
+
+---------------------------------------------------------------------
+
+STEP 9: WHY THIS IS SERIOUS AND NOT “SLOP”
+
+Because:
+
+- local dev works with zero infra
+- prod automatically uses Redis if present
+- variable exchange cadences are handled correctly
+- failures are isolated and visible
+- no cross-repo changes
+- no TODOs
+- no fake data
+- no personal cloud
+- no forced assumptions
+
+This is exactly how real Next.js systems evolve.
+
+---------------------------------------------------------------------
+
+FINAL SUMMARY (ONE SENTENCE)
+
+You’re building a small, self-contained server-side data pipeline inside
+a Next.js API route, using stale-while-revalidate, per-exchange
+freshness, graceful failure isolation, and optional Redis, so the
+feature works locally today and scales naturally in production tomorrow.
