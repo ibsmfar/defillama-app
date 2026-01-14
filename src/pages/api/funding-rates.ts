@@ -1,4 +1,5 @@
 import type { NextApiRequest, NextApiResponse } from 'next'
+import { hyperliquidAdapter } from '~/containers/FundingRates/adapters/hyperliquid'
 import { createMockAdapter } from '~/containers/FundingRates/adapters/mock'
 import { buildFundingRateColumns } from '~/containers/FundingRates/service'
 import { fetchAssetsFromPerps, fetchPerpsExchanges } from '~/containers/FundingRates/queries'
@@ -19,7 +20,18 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse<
 	}
 
 	const [protocols, assets] = await Promise.all([fetchPerpsExchanges(8), fetchAssetsFromPerps(20)])
-	const adapters = protocols.map((protocol) => createMockAdapter(protocol))
+
+	const adapters = protocols.map((protocol) => {
+		const name = protocol.name.toLowerCase()
+		const id = protocol.id.toLowerCase()
+		const slug = protocol.slug?.toLowerCase() ?? ''
+
+		if (name.includes('hyperliquid') || id.includes('hyperliquid') || slug.includes('hyperliquid')) {
+			return hyperliquidAdapter
+		}
+
+		return createMockAdapter(protocol)
+	})
 	const columns = await buildFundingRateColumns(assets, adapters)
 
 	return res.status(200).json({
