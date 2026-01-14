@@ -1,5 +1,6 @@
 import type { NextApiRequest, NextApiResponse } from 'next'
 import { hyperliquidAdapter } from '~/containers/FundingRates/adapters/hyperliquid'
+import { lighterAdapter } from '~/containers/FundingRates/adapters/lighter'
 import { createMockAdapter } from '~/containers/FundingRates/adapters/mock'
 import { buildFundingRateColumns } from '~/containers/FundingRates/service'
 import { fetchAssetsFromPerps, fetchPerpsExchanges } from '~/containers/FundingRates/queries'
@@ -28,6 +29,10 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse<
 
 		if (name.includes('hyperliquid') || id.includes('hyperliquid') || slug.includes('hyperliquid')) {
 			return hyperliquidAdapter
+		}
+
+		if (name.includes('lighter') || id.includes('lighter') || slug.includes('lighter')) {
+			return lighterAdapter
 		}
 
 		return createMockAdapter(protocol)
