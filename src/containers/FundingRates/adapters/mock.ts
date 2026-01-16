@@ -4,7 +4,7 @@ import type { FundingRatesAdapter } from './types'
 const pickRate = () => {
 	const base = Math.random() * 0.015
 	const sign = Math.random() > 0.5 ? 1 : -1
-	return Number((base * sign * 100).toFixed(3))
+	return Number((base * sign * 100).toFixed(4))
 }
 
 export const createMockAdapter = (protocol: ProtocolMeta, intervalHours = 4): FundingRatesAdapter => ({

@@ -49,8 +49,8 @@ export const hyperliquidAdapter: FundingRatesAdapter = {
 			const numeric = Number(funding)
 			if (Number.isNaN(numeric)) return
 
-			// Normalize to percent for UI rendering.
-			fundingBySymbol.set(symbol, numeric * 100)
+			// Normalize to percent for UI rendering, rounded to 4 decimals.
+			fundingBySymbol.set(symbol, Number((numeric * 100).toFixed(4)))
 		})
 
 		const rates: Record<string, number | null> = {}

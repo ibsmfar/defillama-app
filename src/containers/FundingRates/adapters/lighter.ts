@@ -37,7 +37,7 @@ export const lighterAdapter: FundingRatesAdapter = {
 			const symbol = row.symbol?.toUpperCase()
 			if (!symbol) return
 			if (typeof row.rate !== 'number') return
-			fundingBySymbol.set(symbol, row.rate * 100)
+			fundingBySymbol.set(symbol, Number((row.rate * 100).toFixed(4)))
 		})
 
 		const rates: Record<string, number | null> = {}
