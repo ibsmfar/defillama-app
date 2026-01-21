@@ -15,10 +15,13 @@ export interface AssetSummary {
 	logo?: string | null
 }
 
+export type FundingRateInterval = '1h' | '8h'
+export type FundingRateMap = Record<string, number | null>
+export type FundingRatesByInterval = Record<FundingRateInterval, FundingRateMap>
+
 export interface FundingRateColumn {
 	protocol: ProtocolMeta
-	rates: Record<string, number | null>
+	rates: FundingRatesByInterval
 	updatedAt: number
-	intervalHours: number
 	status: 'ok' | 'stale' | 'error'
 }

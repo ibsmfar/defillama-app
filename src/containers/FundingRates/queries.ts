@@ -32,11 +32,7 @@ export async function fetchPerpsExchanges(limit = 10): Promise<ProtocolMeta[]> {
 	// Fallback to a small fixed list so the UI is populated even if the API is unreachable.
 	return [
 		{ id: 'hyperliquid', name: 'Hyperliquid', logo: 'https://icons.llama.fi/hyperliquid.png' },
-		{ id: 'lighter', name: 'Lighter', logo: 'https://icons.llama.fi/lighter.png' },
-		{ id: 'extended', name: 'Extended', logo: 'https://icons.llama.fi/extended.png' },
-		{ id: 'variational', name: 'Variational', logo: 'https://icons.llama.fi/variational.png' },
-		{ id: 'pacifica', name: 'Pacifica', logo: 'https://icons.llama.fi/pacifica.png' },
-		{ id: 'paradex', name: 'Paradex', logo: 'https://icons.llama.fi/paradex.png' }
+		{ id: 'lighter', name: 'Lighter', logo: 'https://icons.llama.fi/lighter.png' }
 	].slice(0, limit)
 }
 
@@ -69,5 +65,3 @@ export async function fetchAssetsFromPerps(limit = 10): Promise<AssetSummary[]> 
 		{ id: 'solana', symbol: 'SOL', name: 'Solana', logo: tokenIconUrl('Solana') }
 	].slice(0, limit)
 }
-
-// Temporary mock generator to surface the table; replace with real funding-rate data when available.

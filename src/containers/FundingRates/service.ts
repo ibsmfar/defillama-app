@@ -1,4 +1,4 @@
-import type { AssetSummary, FundingRateColumn } from './types'
+import type { AssetSummary, FundingRateColumn, FundingRatesByInterval } from './types'
 import type { FundingRatesAdapter } from './adapters/types'
 
 export async function buildFundingRateColumns(
@@ -12,7 +12,6 @@ export async function buildFundingRateColumns(
 				protocol: adapter.protocol,
 				rates,
 				updatedAt: Date.now(),
-				intervalHours: adapter.intervalHours,
 				status: 'ok' as const
 			}
 		})
@@ -24,11 +23,15 @@ export async function buildFundingRateColumns(
 		}
 
 		const adapter = adapters[index]
+		const emptyRates: FundingRatesByInterval = {
+			'1h': {},
+			'8h': {}
+		}
+
 		return {
 			protocol: adapter.protocol,
-			rates: {},
+			rates: emptyRates,
 			updatedAt: Date.now(),
-			intervalHours: adapter.intervalHours,
 			status: 'error'
 		}
 	})

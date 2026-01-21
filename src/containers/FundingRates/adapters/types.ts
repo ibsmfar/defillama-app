@@ -1,7 +1,6 @@
-import type { AssetSummary, ProtocolMeta } from '../types'
+import type { AssetSummary, FundingRatesByInterval, ProtocolMeta } from '../types'
 
 export interface FundingRatesAdapter {
 	protocol: ProtocolMeta
-	intervalHours: number
-	fetchRates: (assets: AssetSummary[]) => Promise<Record<string, number | null>>
+	fetchRates: (assets: AssetSummary[]) => Promise<FundingRatesByInterval>
 }
